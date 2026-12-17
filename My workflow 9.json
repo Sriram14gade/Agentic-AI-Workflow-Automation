@@ -1,0 +1,595 @@
+{
+  "name": "My workflow 9",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "763c7401-00f6-414b-81f1-25938b3c56ad",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "mimeType='application/pdf'",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "https://drive.google.com/drive/folders/1tllfa_Q6A2AaoKZxCzRjksmE_7Y4N16I",
+            "mode": "url"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {}
+      },
+      "id": "bc2f2a6e-925e-458f-9515-ec608a7fc96d",
+      "name": "Search files and folders",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "WT8Ybm6kKG1tvZeG",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "0aff2edb-b932-4565-bbea-85be3fa1c54f",
+      "name": "Download file",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        448,
+        0
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "WT8Ybm6kKG1tvZeG",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "college_pdf",
+          "mode": "list",
+          "cachedResultName": "college_pdf"
+        },
+        "clearStore": true
+      },
+      "id": "2d8e32f5-37b3-40a5-bd38-3fe4b5e3be4e",
+      "name": "Simple Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-embedding-001"
+      },
+      "id": "3fe83095-12aa-4343-857c-cbc5393555fc",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        672,
+        208
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "binaryMode": "specificField",
+        "loader": "pdfLoader",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "file_name",
+                "value": "={{ $binary.data.fileName }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b657a94a-6d56-46a5-8dcf-e8310cadb4a0",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 150
+      },
+      "id": "1183a986-1e6c-4b53-8e01-cc2f6b3da82e",
+      "name": "Token Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterTokenSplitter",
+      "typeVersion": 1,
+      "position": [
+        944,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi! I am CampusBuddy. Upload a PDF with the paperclip button to add it to my knowledge base, or just ask me about hostel, academic rules, placements, canteen and campus life.",
+        "options": {
+          "allowFileUploads": true,
+          "allowedFilesMimeTypes": "application/pdf",
+          "inputPlaceholder": "Ask a question or attach a PDF with the paperclip...",
+          "loadPreviousSession": "notSupported",
+          "showWelcomeScreen": true,
+          "getStarted": "New chat",
+          "subtitle": "Ask anything about Demo Engineering College",
+          "title": "CampusBuddy",
+          "customCss": ":root {\n  --chat--color-primary: #10a37f;\n  --chat--color-primary-shade-50: #0e906f;\n  --chat--color-primary-shade-100: #0c7d60;\n  --chat--color-secondary: #10a37f;\n  --chat--color-white: #ffffff;\n  --chat--color-light: #f7f7f8;\n  --chat--color-light-shade-50: #ececf1;\n  --chat--color-medium: #d9d9e3;\n  --chat--color-dark: #202123;\n  --chat--color-disabled: #8e8ea0;\n  --chat--border-radius: 12px;\n  --chat--spacing: 1rem;\n  --chat--header--background: #ffffff;\n  --chat--header--color: #202123;\n  --chat--header--border-bottom: 1px solid #ececf1;\n  --chat--message--bot--background: #f7f7f8;\n  --chat--message--bot--color: #202123;\n  --chat--message--user--background: #10a37f;\n  --chat--message--user--color: #ffffff;\n  --chat--message--border-radius: 14px;\n  --chat--textarea--height: 56px;\n  --chat--input--border-radius: 14px;\n  --chat--input--font-size: 1rem;\n  --chat--window--width: 100%;\n  --chat--window--height: 100vh;\n}\nbody { font-family: Inter, -apple-system, 'Segoe UI', Roboto, sans-serif; }"
+        }
+      },
+      "id": "6c5a8064-c2e2-409f-8f6f-885efd6e2e46",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        1152,
+        432
+      ],
+      "webhookId": "bd390019-324a-41a3-85b4-9822b8072c93"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$binary && Object.keys($binary).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b84fd45e-891d-4528-82a5-bd0dc3e0fc13",
+      "name": "PDF uploaded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1376,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "college_pdf",
+          "mode": "list",
+          "cachedResultName": "college_pdf"
+        }
+      },
+      "id": "a38614d7-3379-4c2a-9d21-b6889a4ef82f",
+      "name": "Add uploaded PDF",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        608,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-embedding-001"
+      },
+      "id": "6c06d01f-ca11-4f40-a539-3ce574ff4355",
+      "name": "Embeddings for upload",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        576,
+        656
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "05evnhpuVFfnL5J6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "pdfLoader",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "file_name",
+                "value": "={{ Object.values($binary)[0].fileName }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "2c033a62-941d-4734-b549-a15473cf8715",
+      "name": "PDF Loader for upload",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 150
+      },
+      "id": "6a10d35e-aef7-4678-ac26-1c53a51272a9",
+      "name": "Token Splitter for upload",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterTokenSplitter",
+      "typeVersion": 1,
+      "position": [
+        784,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1b2c3d4-0001-4000-8000-000000000001",
+              "name": "output",
+              "value": "Thanks! Your PDF was added to the knowledge base. You can now ask me questions about it.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f43bb6bc-44ac-4cd5-9272-740f592c4827",
+      "name": "Confirm upload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1136,
+        640
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are CampusBuddy, a friendly college helper.\nALWAYS search the college_pdfs tool before answering.\nAnswer ONLY from what the tool returns.\nIf the PDFs don't contain the answer,\nsay exactly: \"That's not in the college PDFs.\nPlease check with the office.\" Never guess.\nEnd every answer with: (Source: <PDF name>).\nKeep answers under 60 words, simple English.\n"
+        }
+      },
+      "id": "f8bb4469-b09b-459f-b451-73dda1b69229",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1664,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "ced4dad5-afbb-41d5-a352-586c03a1f779",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1552,
+        720
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "05evnhpuVFfnL5J6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "7b78099a-66ff-43a3-8a87-933fc5c04321",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1648,
+        816
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the official college PDFs: campus life, hostel, food, Wi-Fi, transport, academic and attendance rules, placements and canteen menu.",
+        "memoryKey": {
+          "__rl": true,
+          "value": "college_pdf",
+          "mode": "list",
+          "cachedResultName": "college_pdf"
+        }
+      },
+      "id": "0548c1e6-89b1-41c2-8e3c-14592dcc07b2",
+      "name": "college_pdfs",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        2016,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-embedding-001"
+      },
+      "id": "52ff210f-1ba7-45af-b0fd-6ed39e5e0628",
+      "name": "Embeddings Google Gemini1",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2032,
+        816
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "05evnhpuVFfnL5J6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "PDF uploaded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF uploaded?": {
+      "main": [
+        [
+          {
+            "node": "Add uploaded PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add uploaded PDF": {
+      "main": [
+        [
+          {
+            "node": "Confirm upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings for upload": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Add uploaded PDF",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Loader for upload": {
+      "ai_document": [
+        [
+          {
+            "node": "Add uploaded PDF",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token Splitter for upload": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "PDF Loader for upload",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "college_pdfs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "college_pdfs",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "75b2db34-41a4-402d-9031-990748341da0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "81cc5a6ad7523a480933f178dfc020bf3baa7a7ef3c0703e10d40c7461562041"
+  },
+  "nodeGroups": [],
+  "id": "VxSvCrSORwCs7Dvu",
+  "tags": []
+}
